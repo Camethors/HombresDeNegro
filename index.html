@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hombres de Negro - Minijuego de Memoria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-dark: #000000;
+      --bg-slate: #0b0f19;
+      --accent-gray: #71717a;
+      --accent-neon: #10b981;
+      --accent-gold: #f59e0b;
+    }
+    body {
+      background: radial-gradient(circle at 50% 30%, #111827 0%, #000000 70%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 16px;
+    }
+    .retro-card {
+      background: #1f2937;
+      border: 1px solid #374151;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      border-radius: 8px;
+    }
+    .hidden-card {
+      background: #111827;
+      border: 2px dashed #4b5563;
+    }
+  </style>
+</head>
+<body class="p-4">
+  <div class="max-w-xl w-full text-center space-y-6">
+    
+    <!-- Título -->
+    <header class="space-y-1">
+      <h1 class="text-3xl font-black tracking-wider uppercase text-emerald-400 drop-shadow-md">
+        Hombres de Negro
+      </h1>
+      <p class="text-sm text-gray-400">Juego de memoria con cartas físicas</p>
+    </header>
+
+    <!-- Estado del juego -->
+    <div id="gameStatus" class="retro-card p-5 space-y-3 border-emerald-500/30">
+      <div id="statusTitle" class="text-xs font-bold uppercase tracking-widest text-amber-400">
+        Preparando partida...
+      </div>
+      <div id="statusDetail" class="text-base text-gray-200 font-medium">
+        Dispón las 8 cartas físicas sobre la mesa.
+      </div>
+      <!-- Barra de tiempo (15s) -->
+      <div id="timerContainer" class="w-full bg-gray-800 h-2 rounded-full overflow-hidden hidden">
+        <div id="progressBar" class="bg-amber-500 h-full w-full transition-all duration-1000 ease-linear"></div>
+      </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="flex gap-4 justify-center">
+      <button id="mainBtn" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg shadow-lg transition transform active:scale-95 cursor-pointer">
+        Comenzar Observación (15s)
+      </button>
+
+      <button id="revealBtn" class="hidden px-5 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg shadow-lg transition transform active:scale-95 cursor-pointer">
+        Ver Respuesta
+      </button>
+    </div>
+
+    <!-- Información de personajes (Ayuda para el moderador) -->
+    <div class="retro-card text-left p-4 text-xs text-gray-300 space-y-2">
+      <div class="font-bold text-gray-100 uppercase tracking-wider">Directorio de Agentes (Moderador):</div>
+      <ul id="agentList" class="space-y-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <!-- Se llena por JS -->
+      </ul>
+    </div>
+
+  </div>
+
+  <script>
+    const AGENTS = [
+      { id: 1, name: 'Agente K Femenino', hint: 'La única agente mujer con saco gris' },
+      { id: 2, name: 'Agente J con Lentes Retro', hint: 'Lentes con marco plateado muy fino' },
+      { id: 3, name: 'Agente Senior con Canas', hint: 'Cabello notablemente cano' },
+      { id: 4, name: 'Agente J Joven Sonriente', hint: 'El único que sonríe ligeramente' },
+      { id: 5, name: 'Dúo de Agentes MIB', hint: 'La única carta donde aparecen dos personas' },
+      { id: 6, name: 'Agente J con Barba Sutil', hint: 'Tiene vellosidad facial recortada' },
+      { id: 7, name: 'Agente K de Perfil', hint: 'Su rostro está girado hacia la izquierda' },
+      { id: 8, name: 'Agente Z de Seguridad', hint: 'Fondo más oscuro y mirada intensa' }
+    ];
+
+    let state = 'IDLE'; // IDLE, MEMORIZE, QUESTION, REVEAL
+    let timer = 15;
+    let timerInterval = null;
+    let targetAgent = null;
+
+    const statusTitle = document.getElementById('statusTitle');
+    const statusDetail = document.getElementById('statusDetail');
+    const timerContainer = document.getElementById('timerContainer');
+    const progressBar = document.getElementById('progressBar');
+    const mainBtn = document.getElementById('mainBtn');
+    const revealBtn = document.getElementById('revealBtn');
+    const agentList = document.getElementById('agentList');
+
+    // Poblar lista de agentes
+    AGENTS.forEach(agent => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="text-emerald-400 font-bold">${agent.id}.</span> ${agent.name} <span class="text-gray-500">(${agent.hint})</span>`;
+      agentList.appendChild(li);
+    });
+
+    mainBtn.addEventListener('click', () => {
+      if (state === 'IDLE' || state === 'REVEAL') {
+        startMemorization();
+      } else if (state === 'QUESTION') {
+        // Al dar la respuesta, revelamos
+        showReveal();
+      }
+    });
+
+    revealBtn.addEventListener('click', showReveal);
+
+    function startMemorization() {
+      state = 'MEMORIZE';
+      timer = 15;
+      updateStatus('OBSERVEN LAS CARTAS', 'Memoricen la posición y detalles de las 8 cartas.', 'amber');
+      
+      timerContainer.classList.remove('hidden');
+      updateProgress();
+      mainBtn.classList.add('hidden');
+      revealBtn.classList.add('hidden');
+
+      timerInterval = setInterval(() => {
+        timer--;
+        updateProgress();
+
+        if (timer <= 0) {
+          clearInterval(timerInterval);
+          startQuestion();
+        }
+      }, 1000);
+    }
+
+    function updateProgress() {
+      const percentage = (timer / 15) * 100;
+      progressBar.style.width = percentage + '%';
+      statusTitle.textContent = 'OBSERVEN LAS CARTAS - ' + timer + 's';
+    }
+
+    function startQuestion() {
+      state = 'QUESTION';
+      timerContainer.classList.add('hidden');
+
+      // Elegimos un agente al azar
+      const randomIndex = Math.floor(Math.random() * AGENTS.length);
+      targetAgent = AGENTS[randomIndex];
+
+      updateStatus(
+        '¡PREGUNTA PARA EL JUGADOR!',
+        `Busquen visualmente en la mesa: <br><strong class="text-emerald-400 text-lg">${targetAgent.hint}</strong>`,
+        'emerald'
+      );
+
+      mainBtn.textContent = 'Ver Respuesta';
+      mainBtn.classList.remove('hidden');
+      revealBtn.classList.remove('hidden');
+    }
+
+    function showReveal() {
+      state = 'REVEAL';
+      clearInterval(timerInterval);
+
+      updateStatus(
+        'REVELACIÓN DE IDENTIDAD',
+        `El agente buscado era: <br><strong class="text-amber-400 text-2xl">${targetAgent.name}</strong>`,
+        'amber'
+      );
+
+      mainBtn.textContent = 'Nueva Partida';
+      revealBtn.classList.add('hidden');
+    }
+
+    function updateStatus(title, detail, color) {
+      statusTitle.textContent = title;
+      statusDetail.innerHTML = detail;
+      statusTitle.className = 'text-xs font-bold uppercase tracking-widest text-' + color + '-400';
+    }
+  </script>
+</body>
+</html>
