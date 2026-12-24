@@ -239,4 +239,96 @@
         if (!this.enabled) return;
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
-        if (!this.ctx) this.ctx = new AudioCtx
+        if (!this.ctx) this.ctx = new AudioCtx();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + dur);
+      }
+    };
+
+    const setupScreen = document.getElementById('setupScreen');
+    const timerScreen = document.getElementById('timerScreen');
+    const questionScreen = document.getElementById('questionScreen');
+    const revealScreen = document.getElementById('revealScreen');
+
+    const timerNumber = document.getElementById('timerNumber');
+    const clueText = document.getElementById('clueText');
+    const revealArtwork = document.getElementById('revealArtwork');
+    const revealName = document.getElementById('revealName');
+    const revealClue = document.getElementById('revealClue');
+
+    const soundBtn = document.getElementById('soundBtn');
+    const startBtn = document.getElementById('startBtn');
+    const revealBtn = document.getElementById('revealBtn');
+    const nextRoundBtn = document.getElementById('nextRoundBtn');
+    const backSetupBtn = document.getElementById('backSetupBtn');
+
+    let timerId = null;
+    let currentTarget = null;
+    let lastId = null;
+
+    function showScreen(target) {
+      [setupScreen, timerScreen, questionScreen, revealScreen].forEach((el) => el.classList.add('hidden'));
+      target.classList.remove('hidden');
+    }
+
+    function pickCharacter() {
+      const pool = CHARACTERS.filter((c) => c.id !== lastId);
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      lastId = chosen.id;
+      return chosen;
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      currentTarget = pickCharacter();
+      let left = OBSERVE_SECONDS;
+      timerNumber.textContent = String(left);
+      showScreen(timerScreen);
+
+      timerId = setInterval(() => {
+        left -= 1;
+        if (left > 0) {
+          timerNumber.textContent = String(left);
+          if (left <= 3) audio.beep(660, 0.08, 'sine');
+        } else {
+          clearInterval(timerId);
+          audio.beep(440, 0.18, 'triangle');
+          clueText.textContent = currentTarget.clue;
+          showScreen(questionScreen);
+        }
+      }, 1000);
+    }
+
+    function revealAnswer() {
+      if (!currentTarget) return;
+      audio.beep(587.33, 0.18, 'triangle');
+      revealArtwork.innerHTML = currentTarget.svg;
+      revealName.textContent = currentTarget.name;
+      revealClue.textContent = currentTarget.clue;
+      showScreen(revealScreen);
+    }
+
+    startBtn.addEventListener('click', startTimer);
+    revealBtn.addEventListener('click', revealAnswer);
+    nextRoundBtn.addEventListener('click', startTimer);
+    backSetupBtn.addEventListener('click', () => {
+      clearInterval(timerId);
+      showScreen(setupScreen);
+    });
+
+    soundBtn.addEventListener('click', () => {
+      audio.enabled = !audio.enabled;
+      soundBtn.textContent = audio.enabled ? '🔊 ON' : '🔇 OFF';
+    });
+  </script>
+</body>
+</html>
