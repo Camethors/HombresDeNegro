@@ -3,194 +3,240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hombres de Negro - Minijuego de Memoria</title>
+  <title>Hombres de Negro - Soporte de Mesa</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-dark: #000000;
-      --bg-slate: #0b0f19;
-      --accent-gray: #71717a;
-      --accent-neon: #10b981;
-      --accent-gold: #f59e0b;
-    }
     body {
-      background: radial-gradient(circle at 50% 30%, #111827 0%, #000000 70%);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.12), transparent 45%),
+        #05070d;
+      color: #f8fafc;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, sans-serif;
-      margin: 0;
-      padding: 16px;
-    }
-    .retro-card {
-      background: #1f2937;
-      border: 1px solid #374151;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-      border-radius: 8px;
-    }
-    .hidden-card {
-      background: #111827;
-      border: 2px dashed #4b5563;
     }
   </style>
 </head>
-<body class="p-4">
-  <div class="max-w-xl w-full text-center space-y-6">
-    
-    <!-- Título -->
-    <header class="space-y-1">
-      <h1 class="text-3xl font-black tracking-wider uppercase text-emerald-400 drop-shadow-md">
-        Hombres de Negro
-      </h1>
-      <p class="text-sm text-gray-400">Juego de memoria con cartas físicas</p>
-    </header>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl">
 
-    <!-- Estado del juego -->
-    <div id="gameStatus" class="retro-card p-5 space-y-3 border-emerald-500/30">
-      <div id="statusTitle" class="text-xs font-bold uppercase tracking-widest text-amber-400">
-        Preparando partida...
+    <!-- 1. PANTALLA INICIAL: CÓMO ORDENAR LAS CARTAS -->
+    <section id="setupScreen" class="rounded-3xl bg-white/[0.04] border border-white/10 p-6 sm:p-8 space-y-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.25em] text-emerald-400 font-bold">Soporte de mesa</p>
+          <h1 class="text-2xl sm:text-3xl font-bold mt-1">Hombres de Negro</h1>
+        </div>
+        <button id="soundBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold transition">
+          🔊 ON
+        </button>
       </div>
-      <div id="statusDetail" class="text-base text-gray-200 font-medium">
-        Dispón las 8 cartas físicas sobre la mesa.
-      </div>
-      <!-- Barra de tiempo (15s) -->
-      <div id="timerContainer" class="w-full bg-gray-800 h-2 rounded-full overflow-hidden hidden">
-        <div id="progressBar" class="bg-amber-500 h-full w-full transition-all duration-1000 ease-linear"></div>
-      </div>
-    </div>
 
-    <!-- Botones de acción -->
-    <div class="flex gap-4 justify-center">
-      <button id="mainBtn" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg shadow-lg transition transform active:scale-95 cursor-pointer">
-        Comenzar Observación (15s)
+      <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-5 space-y-3">
+        <h2 class="text-sm uppercase tracking-wider text-amber-300 font-bold">Cómo ordenar las cartas físicas</h2>
+        <ol class="list-decimal list-inside space-y-2 text-sm sm:text-base text-slate-200">
+          <li>Colocá las <strong>8 cartas boca arriba</strong> sobre la mesa en <strong>2 filas de 4</strong> (o 4×2).</li>
+          <li>Asegurate de que todos puedan ver los detalles antes de empezar.</li>
+          <li>Al tocar <strong>Iniciar</strong>, se oculta toda la guía y queda solo el temporizador de <strong>10 segundos</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 text-center text-xs text-slate-400">
+        <div class="rounded-lg border border-dashed border-white/15 py-3">Pos. 1</div>
+        <div class="rounded-lg border border-dashed border-white/15 py-3">Pos. 2</div>
+        <div class="rounded-lg border border-dashed border-white/15 py-3">Pos. 3</div>
+        <div class="rounded-lg border border-dashed border-white/15 py-3">Pos. 4</div>
+        <div class="rounded-lg border border-dashed border-white/15 py-3">Pos. 5</div>
+        <div class="rounded-lg border border-dashed border-white/15 py-3">Pos. 6</div>
+        <div class="rounded-lg border border-dashed border-white/15 py-3">Pos. 7</div>
+        <div class="rounded-lg border border-dashed border-white/15 py-3">Pos. 8</div>
+      </div>
+
+      <button id="startBtn" type="button" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-lg tracking-wide transition cursor-pointer">
+        Iniciar (10s de observación)
       </button>
+    </section>
 
-      <button id="revealBtn" class="hidden px-5 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-lg shadow-lg transition transform active:scale-95 cursor-pointer">
-        Ver Respuesta
+    <!-- 2. PANTALLA DE ESPERA / OCULTAR: SOLO EL TEMPORIZADOR -->
+    <section id="timerScreen" class="hidden min-h-[70vh] flex flex-col items-center justify-center text-center select-none">
+      <div id="timerNumber" class="text-[7rem] sm:text-[9.5rem] font-bold leading-none tabular-nums text-emerald-400">
+        10
+      </div>
+    </section>
+
+    <!-- 3. PANTALLA DE PREGUNTA -->
+    <section id="questionScreen" class="hidden rounded-3xl bg-white/[0.04] border border-white/10 p-6 sm:p-8 text-center space-y-6 shadow-2xl">
+      <p class="text-xs uppercase tracking-[0.25em] text-amber-300 font-bold">Señalá la carta en la mesa</p>
+      <h2 id="clueText" class="text-xl sm:text-2xl font-bold leading-snug text-white"></h2>
+      <p class="text-sm text-slate-400">Cuando el jugador señale su carta, revelá la respuesta.</p>
+      <button id="revealBtn" type="button" class="w-full py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-lg transition cursor-pointer">
+        Revelar respuesta
       </button>
-    </div>
+    </section>
 
-    <!-- Información de personajes (Ayuda para el moderador) -->
-    <div class="retro-card text-left p-4 text-xs text-gray-300 space-y-2">
-      <div class="font-bold text-gray-100 uppercase tracking-wider">Directorio de Agentes (Moderador):</div>
-      <ul id="agentList" class="space-y-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <!-- Se llena por JS -->
-      </ul>
-    </div>
+    <!-- 4. PANTALLA DE REVELACIÓN CON IMAGEN -->
+    <section id="revealScreen" class="hidden rounded-3xl bg-white/[0.04] border border-emerald-400/40 p-6 sm:p-8 text-center space-y-6 shadow-2xl">
+      <p class="text-xs uppercase tracking-[0.25em] text-emerald-400 font-bold">Carta correcta</p>
+      <div class="mx-auto w-48 sm:w-56 aspect-[3/4.2] rounded-2xl bg-gradient-to-b from-[#f7df9c] to-[#ebd089] p-3 border-2 border-amber-300/70 shadow-xl flex items-center justify-center">
+        <div id="revealArtwork" class="w-full h-full"></div>
+      </div>
+      <div class="space-y-1">
+        <h2 id="revealName" class="text-2xl sm:text-3xl font-bold text-white"></h2>
+        <p id="revealClue" class="text-sm text-slate-300"></p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="nextRoundBtn" type="button" class="flex-1 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition cursor-pointer">
+          Nueva ronda
+        </button>
+        <button id="backSetupBtn" type="button" class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 font-semibold transition cursor-pointer">
+          Ver acomodo
+        </button>
+      </div>
+    </section>
 
   </div>
 
   <script>
-    const AGENTS = [
-      { id: 1, name: 'Agente K Femenino', hint: 'La única agente mujer con saco gris' },
-      { id: 2, name: 'Agente J con Lentes Retro', hint: 'Lentes con marco plateado muy fino' },
-      { id: 3, name: 'Agente Senior con Canas', hint: 'Cabello notablemente cano' },
-      { id: 4, name: 'Agente J Joven Sonriente', hint: 'El único que sonríe ligeramente' },
-      { id: 5, name: 'Dúo de Agentes MIB', hint: 'La única carta donde aparecen dos personas' },
-      { id: 6, name: 'Agente J con Barba Sutil', hint: 'Tiene vellosidad facial recortada' },
-      { id: 7, name: 'Agente K de Perfil', hint: 'Su rostro está girado hacia la izquierda' },
-      { id: 8, name: 'Agente Z de Seguridad', hint: 'Fondo más oscuro y mirada intensa' }
+    const OBSERVE_SECONDS = 10;
+
+    const CHARACTERS = [
+      {
+        id: 'cuadro',
+        name: 'El Cuadro Caminante',
+        clue: '¿Cuál carta muestra una figura blanca dentro de un marco dorado con piernas?',
+        svg: `
+          <svg viewBox="0 0 120 160" class="w-full h-full">
+            <rect x="26" y="24" width="68" height="82" rx="3" fill="#c8963e" stroke="#4a3210" stroke-width="3"/>
+            <rect x="34" y="32" width="52" height="66" fill="#4ea8de"/>
+            <rect x="34" y="76" width="52" height="22" fill="#e9c46a"/>
+            <circle cx="60" cy="56" r="9" fill="#ffffff" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="57" cy="54" r="1.6" fill="#1f2937"/>
+            <circle cx="63" cy="54" r="1.6" fill="#1f2937"/>
+            <path d="M56 60 Q60 63 64 60" stroke="#1f2937" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M46 98 L46 76 Q60 66 74 76 L74 98 Z" fill="#ffffff" stroke="#1f2937" stroke-width="2.5"/>
+            <rect x="46" y="106" width="9" height="32" rx="3" fill="#f4a261" stroke="#1f2937" stroke-width="2.5"/>
+            <rect x="65" y="106" width="9" height="32" rx="3" fill="#f4a261" stroke="#1f2937" stroke-width="2.5"/>
+          </svg>`
+      },
+      {
+        id: 'capa',
+        name: 'Vigía de la Capa Azul',
+        clue: '¿Cuál carta tiene un personaje con capa triangular azul y un gancho o asa gris?',
+        svg: `
+          <svg viewBox="0 0 120 160" class="w-full h-full">
+            <circle cx="60" cy="36" r="18" fill="#f5d08a" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="60" cy="17" r="6" fill="#f5d08a" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="52" cy="37" r="4" fill="#1f2937"/>
+            <circle cx="68" cy="37" r="4" fill="#1f2937"/>
+            <ellipse cx="60" cy="42" rx="4" ry="6" fill="#e07a5f" stroke="#1f2937" stroke-width="2"/>
+            <path d="M34 98 L46 54 L74 54 L88 104 Z" fill="#2b6cb0" stroke="#1f2937" stroke-width="2.5"/>
+            <path d="M46 66 L78 86 M52 84 L68 62 M40 94 L82 94" stroke="#90cdf4" stroke-width="3" opacity="0.65"/>
+            <path d="M44 102 L44 138 M58 102 L58 134" stroke="#f5d08a" stroke-width="8" stroke-linecap="round"/>
+            <path d="M44 102 L44 138 M58 102 L58 134" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M74 88 A11 11 0 1 1 74 110" fill="none" stroke="#9ca3af" stroke-width="5" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: 'caballero',
+        name: 'Caballero de Lanza',
+        clue: '¿Cuál carta muestra un guerrero con armadura gris, torso naranja y una lanza larga?',
+        svg: `
+          <svg viewBox="0 0 120 160" class="w-full h-full">
+            <line x1="25" y1="22" x2="36" y2="142" stroke="#9ca3af" stroke-width="4"/>
+            <circle cx="62" cy="38" r="14" fill="#94a3b8" stroke="#1f2937" stroke-width="2.5"/>
+            <path d="M52 38 L74 38" stroke="#1f2937" stroke-width="2.5"/>
+            <path d="M46 58 L78 58 L74 96 L50 96 Z" fill="#f59e0b" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="42" cy="64" r="9" fill="#94a3b8" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="82" cy="64" r="9" fill="#94a3b8" stroke="#1f2937" stroke-width="2.5"/>
+            <path d="M48 96 L40 138 M58 96 L56 138 M68 96 L78 138" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+            <path d="M48 96 L40 138 M58 96 L56 138 M68 96 L78 138" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: 'mandibula',
+        name: 'Acechador Ámbar',
+        clue: '¿Cuál carta tiene una criatura amarilla inclinada con dientes violetas en el lomo?',
+        svg: `
+          <svg viewBox="0 0 120 160" class="w-full h-full">
+            <path d="M34 134 L54 84 L74 134" fill="none" stroke="#eab308" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M34 134 L54 84 L74 134" fill="none" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M48 84 Q66 22 98 98 Q82 106 64 92 Z" fill="#facc15" stroke="#1f2937" stroke-width="2.5"/>
+            <path d="M56 54 L64 62 L70 50 L77 62 L84 56" fill="#7e22ce" stroke="#1f2937" stroke-width="2"/>
+            <path d="M44 86 L24 72 L38 94 Z" fill="#eab308" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="91" cy="96" r="2.5" fill="#1f2937"/>
+          </svg>`
+      },
+      {
+        id: 'momia',
+        name: 'Momia del Rollo',
+        clue: '¿Cuál carta muestra un personaje vendado cargando un enorme rollo blanco?',
+        svg: `
+          <svg viewBox="0 0 120 160" class="w-full h-full">
+            <ellipse cx="78" cy="76" rx="22" ry="30" fill="#f1f5f9" stroke="#1f2937" stroke-width="2.5"/>
+            <ellipse cx="78" cy="76" rx="8" ry="12" fill="#93c5fd" stroke="#1f2937" stroke-width="2"/>
+            <circle cx="52" cy="40" r="15" fill="#e2e8f0" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="57" cy="39" r="3.5" fill="#1f2937"/>
+            <rect x="40" y="56" width="24" height="58" rx="6" fill="#e2e8f0" stroke="#1f2937" stroke-width="2.5"/>
+            <path d="M40 70 L64 76 M40 84 L64 90 M40 98 L64 104" stroke="#64748b" stroke-width="2.5"/>
+            <path d="M44 114 L42 140 M58 114 L60 140" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round"/>
+            <path d="M44 114 L42 140 M58 114 L60 140" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: 'sabueso',
+        name: 'Sabueso de la Flecha',
+        clue: '¿Cuál carta muestra un animal blanco de hocico largo atravesado por una flecha?',
+        svg: `
+          <svg viewBox="0 0 120 160" class="w-full h-full">
+            <path d="M36 128 L38 78 Q42 52 68 56 L98 76 L72 80 L70 128 M56 96 L56 128" fill="#f8fafc" stroke="#1f2937" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M62 56 L55 30 L70 50 Z" fill="#f8fafc" stroke="#1f2937" stroke-width="2.5"/>
+            <path d="M70 55 L78 32 L78 57 Z" fill="#f8fafc" stroke="#1f2937" stroke-width="2.5"/>
+            <line x1="42" y1="64" x2="96" y2="26" stroke="#1f2937" stroke-width="3"/>
+            <polygon points="98,25 89,26 93,33" fill="#e2e8f0" stroke="#1f2937" stroke-width="1.5"/>
+            <circle cx="75" cy="64" r="2" fill="#1f2937"/>
+            <circle cx="80" cy="65" r="2" fill="#1f2937"/>
+          </svg>`
+      },
+      {
+        id: 'prisma',
+        name: 'Espíritu del Aro',
+        clue: '¿Cuál carta tiene una figura blanca con un aro horizontal y picos de colores en la cabeza?',
+        svg: `
+          <svg viewBox="0 0 120 160" class="w-full h-full">
+            <path d="M54 54 L46 24 L60 48 L66 20 L70 50 L82 32 L72 58" fill="#fde047" stroke="#1f2937" stroke-width="2"/>
+            <path d="M52 28 L60 48 M66 22 L69 50" stroke="#38bdf8" stroke-width="3"/>
+            <ellipse cx="62" cy="56" rx="32" ry="7" fill="none" stroke="#94a3b8" stroke-width="3"/>
+            <path d="M48 60 Q68 58 72 86 Q76 112 54 134 Q60 112 46 96 Z" fill="#f8fafc" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="62" cy="96" r="13" fill="#93c5fd" stroke="#1f2937" stroke-width="2.5"/>
+            <path d="M52 96 A10 10 0 0 1 72 96" fill="#f472b6" opacity="0.7"/>
+          </svg>`
+      },
+      {
+        id: 'bufon',
+        name: 'Bufón de Patas Largas',
+        clue: '¿Cuál carta muestra un personaje con maquillaje de payaso, orejas altas y piernas abiertas?',
+        svg: `
+          <svg viewBox="0 0 120 160" class="w-full h-full">
+            <path d="M54 44 L50 18 L60 38 L68 18 L66 44" fill="#a16207" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="60" cy="62" r="18" fill="#fef3c7" stroke="#1f2937" stroke-width="2.5"/>
+            <circle cx="52" cy="60" r="3" fill="#dc2626"/>
+            <circle cx="68" cy="60" r="3" fill="#dc2626"/>
+            <circle cx="60" cy="65" r="4" fill="#ef4444"/>
+            <path d="M51 71 Q60 80 69 71" stroke="#dc2626" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M42 80 Q60 92 78 80 L74 96 L46 96 Z" fill="#dc2626" stroke="#1f2937" stroke-width="2"/>
+            <path d="M52 96 L28 138 M68 96 L92 138" stroke="#92400e" stroke-width="11" stroke-linecap="round"/>
+            <path d="M44 88 L22 76 M76 88 L98 76" stroke="#7e22ce" stroke-width="6" stroke-linecap="round"/>
+          </svg>`
+      }
     ];
 
-    let state = 'IDLE'; // IDLE, MEMORIZE, QUESTION, REVEAL
-    let timer = 15;
-    let timerInterval = null;
-    let targetAgent = null;
-
-    const statusTitle = document.getElementById('statusTitle');
-    const statusDetail = document.getElementById('statusDetail');
-    const timerContainer = document.getElementById('timerContainer');
-    const progressBar = document.getElementById('progressBar');
-    const mainBtn = document.getElementById('mainBtn');
-    const revealBtn = document.getElementById('revealBtn');
-    const agentList = document.getElementById('agentList');
-
-    // Poblar lista de agentes
-    AGENTS.forEach(agent => {
-      const li = document.createElement('li');
-      li.innerHTML = `<span class="text-emerald-400 font-bold">${agent.id}.</span> ${agent.name} <span class="text-gray-500">(${agent.hint})</span>`;
-      agentList.appendChild(li);
-    });
-
-    mainBtn.addEventListener('click', () => {
-      if (state === 'IDLE' || state === 'REVEAL') {
-        startMemorization();
-      } else if (state === 'QUESTION') {
-        // Al dar la respuesta, revelamos
-        showReveal();
-      }
-    });
-
-    revealBtn.addEventListener('click', showReveal);
-
-    function startMemorization() {
-      state = 'MEMORIZE';
-      timer = 15;
-      updateStatus('OBSERVEN LAS CARTAS', 'Memoricen la posición y detalles de las 8 cartas.', 'amber');
-      
-      timerContainer.classList.remove('hidden');
-      updateProgress();
-      mainBtn.classList.add('hidden');
-      revealBtn.classList.add('hidden');
-
-      timerInterval = setInterval(() => {
-        timer--;
-        updateProgress();
-
-        if (timer <= 0) {
-          clearInterval(timerInterval);
-          startQuestion();
-        }
-      }, 1000);
-    }
-
-    function updateProgress() {
-      const percentage = (timer / 15) * 100;
-      progressBar.style.width = percentage + '%';
-      statusTitle.textContent = 'OBSERVEN LAS CARTAS - ' + timer + 's';
-    }
-
-    function startQuestion() {
-      state = 'QUESTION';
-      timerContainer.classList.add('hidden');
-
-      // Elegimos un agente al azar
-      const randomIndex = Math.floor(Math.random() * AGENTS.length);
-      targetAgent = AGENTS[randomIndex];
-
-      updateStatus(
-        '¡PREGUNTA PARA EL JUGADOR!',
-        `Busquen visualmente en la mesa: <br><strong class="text-emerald-400 text-lg">${targetAgent.hint}</strong>`,
-        'emerald'
-      );
-
-      mainBtn.textContent = 'Ver Respuesta';
-      mainBtn.classList.remove('hidden');
-      revealBtn.classList.remove('hidden');
-    }
-
-    function showReveal() {
-      state = 'REVEAL';
-      clearInterval(timerInterval);
-
-      updateStatus(
-        'REVELACIÓN DE IDENTIDAD',
-        `El agente buscado era: <br><strong class="text-amber-400 text-2xl">${targetAgent.name}</strong>`,
-        'amber'
-      );
-
-      mainBtn.textContent = 'Nueva Partida';
-      revealBtn.classList.add('hidden');
-    }
-
-    function updateStatus(title, detail, color) {
-      statusTitle.textContent = title;
-      statusDetail.innerHTML = detail;
-      statusTitle.className = 'text-xs font-bold uppercase tracking-widest text-' + color + '-400';
-    }
-  </script>
-</body>
-</html>
+    const audio = {
+      ctx: null,
+      enabled: true,
+      beep(freq, dur = 0.14, type = 'triangle') {
+        if (!this.enabled) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!this.ctx) this.ctx = new AudioCtx
